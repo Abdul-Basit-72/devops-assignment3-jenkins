@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment Submission Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="top">
+        <h1>Assignment Submission Portal</h1>
+        <p>CSC418 DevOps for Cloud Computing</p>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Submit Assignment</h2>
+
+            {% if success %}
+            <div class="alert success">Submission saved successfully.</div>
+            {% endif %}
+
+            {% if errors %}
+            <div class="alert error">
+                <ul>
+                    {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <form method="post" action="{{ url_for('index') }}" novalidate>
+                <label>Student Name
+                    <input type="text" name="name" value="{{ form.name or '' }}" placeholder="e.g. Abdul Basit Khan">
+                </label>
+                <label>Registration Number
+                    <input type="text" name="reg_no" value="{{ form.reg_no or '' }}" placeholder="e.g. FA23-BSE-042">
+                </label>
+                <label>Assignment Title
+                    <input type="text" name="title" value="{{ form.title or '' }}" placeholder="e.g. DevOps LabMid">
+                </label>
+                <label>Submission URL
+                    <input type="text" name="url" value="{{ form.url or '' }}" placeholder="https://github.com/...">
+                </label>
+                <button type="submit">Submit</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Saved Submissions ({{ submissions|length }})</h2>
+            {% if submissions %}
+            <table>
+                <thead>
+                    <tr><th>Name</th><th>Reg. No</th><th>Title</th><th>Link</th><th>Submitted</th></tr>
+                </thead>
+                <tbody>
+                    {% for s in submissions|reverse %}
+                    <tr>
+                        <td>{{ s.name }}</td>
+                        <td>{{ s.reg_no }}</td>
+                        <td>{{ s.title }}</td>
+                        <td><a href="{{ s.url }}" target="_blank">Open</a></td>
+                        <td>{{ s.submitted_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="empty">No submissions yet.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

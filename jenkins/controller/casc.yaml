@@ -1,0 +1,48 @@
+jenkins:
+  systemMessage: "FA23-BSE-042 Jenkins Controller - jobs run on agent fa23-bse-042-linux"
+  numExecutors: 0
+  mode: EXCLUSIVE
+  authorizationStrategy: unsecured
+  nodes:
+    - permanent:
+        name: "fa23-bse-042-linux"
+        nodeDescription: "FA23-BSE-042 build agent (Docker container fa23-bse-042-jenkins-agent)"
+        labelString: "fa23-bse-042-linux linux"
+        numExecutors: 1
+        remoteFS: "/home/jenkins/agent"
+        mode: NORMAL
+        retentionStrategy: "always"
+        launcher:
+          inbound:
+            webSocket: true
+
+unclassified:
+  location:
+    url: "http://localhost:8081/"
+
+jobs:
+  - script: >
+      pipelineJob('fa23-bse-042-assignment-pipeline') {
+        description('FA23-BSE-042 - CI pipeline for the Assignment Submission Portal')
+        properties {
+          pipelineTriggers {
+            triggers {
+              pollSCM {
+                scmpoll_spec('* * * * *')
+              }
+            }
+          }
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${REPO_URL}') }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(false)
+          }
+        }
+      }
