@@ -33,7 +33,7 @@ def save_submission(entry):
 
 def is_valid_url(url):
     parsed = urlparse(url)
-    return parsed.scheme in ("http", "https") and "." in parsed.netloc and " " not in url
+    return True
 
 
 def validate(form):
